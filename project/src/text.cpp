@@ -1,5 +1,6 @@
 #include "text.h"
 
+#include <algorithm>
 #include <cctype>
 
 namespace nano_edr {
@@ -16,14 +17,12 @@ bool EndsWithNoCase(const std::string& value, const std::string& suffix) {
     if (value.size() < suffix.size()) {
         return false;
     }
-    const size_t offset = value.size() - suffix.size();
-    for (size_t i = 0; i < suffix.size(); i++) {
-        if (std::tolower(static_cast<unsigned char>(value[offset + i])) !=
-            std::tolower(static_cast<unsigned char>(suffix[i]))) {
-            return false;
-        }
-    }
-    return true;
+
+    return std::equal(suffix.rbegin(), suffix.rend(), value.rbegin(),
+                      [](char c1, char c2) {
+                          return std::tolower(static_cast<unsigned char>(c1)) ==
+                                 std::tolower(static_cast<unsigned char>(c2));
+                      });
 }
 
 bool StartWithNoCase(const std::string& value, const std::string& preffix) {
@@ -36,39 +35,22 @@ bool StartWithNoCase(const std::string& value, const std::string& preffix) {
     return true;
 }
 
-bool ContainsNoCase(const std::string& value, const std::string& needle) {
-    if (needle.empty()) {
-        return true;
-    }
-    if (value.size() < needle.size()) {
-        return false;
-    }
-    for (size_t i = 0; i + needle.size() <= value.size(); i++) {
-        bool match = true;
-        for (size_t j = 0; j < needle.size(); j++) {
-            if (std::tolower(static_cast<unsigned char>(value[i + j])) !=
-                std::tolower(static_cast<unsigned char>(needle[j]))) {
-                match = false;
-                break;
-            }
-        }
-        if (match) {
-            return true;
-        }
-    }
-    return false;
+bool ContainsNoCase(const std::string& str, const std::string& needle) {
+    if (needle.empty()) return true;
+
+    auto result = std::ranges::search(str, needle,
+                                      [](char c1, char c2) {
+                                          return std::tolower(static_cast<unsigned char>(c1)) ==
+                                                 std::tolower(static_cast<unsigned char>(c2));
+                                      });
+
+    return !result.empty();
 }
 
-bool EqualNoCase(const std::string& value1, const std::string& value2) {
-    if (value1.size() != value2.size()) {
-        return false;
-    }
-    for (size_t i = 0; i < value1.size(); i++) {
-        if (std::tolower(static_cast<unsigned char>(value1[i])) !=
-            std::tolower(static_cast<unsigned char>(value2[i]))) {
-            return false;
-        }
-    }
-    return true;
+bool EqualNoCase(const std::string& a, const std::string& b) {
+    return std::ranges::equal(a, b, [](char c1, char c2) {
+        return std::tolower(static_cast<unsigned char>(c1)) ==
+               std::tolower(static_cast<unsigned char>(c2));
+    });
 }
 }  // namespace nano_edr
