@@ -16,7 +16,7 @@ namespace nano_edr {
 
 namespace {
 bool IsSystemFile(const std::string& path) {
-    return StartWithNoCase(path, "C:\\Windows\\") || StartWithNoCase(path, "C:\\Program Files\\");
+    return StartWithNoCase(path, "C:\\Windows\\") || StartWithNoCase(path, "C:\\Program Files");
 }
 }  // namespace
 

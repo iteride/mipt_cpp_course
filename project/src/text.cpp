@@ -26,6 +26,9 @@ bool EndsWithNoCase(const std::string& value, const std::string& suffix) {
 }
 
 bool StartWithNoCase(const std::string& value, const std::string& preffix) {
+    if (preffix.size() > value.size()) {
+        return false;
+    }
     for (size_t i = 0; i < preffix.size() && i < value.size(); i++) {
         if (std::tolower(static_cast<unsigned char>(value[i])) !=
             std::tolower(static_cast<unsigned char>(preffix[i]))) {

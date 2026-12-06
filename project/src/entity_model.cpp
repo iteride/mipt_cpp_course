@@ -109,25 +109,15 @@ bool comp(const ProcessRecord* first, const ProcessRecord* second) {
 // --- запись и вытеснение ---------------------------------------------------
 
 ProcessRecord* EntityModel::MutableProcess(const std::string& pid) {
-    if (processes_.contains(pid)) {
-        return &processes_[pid];
-    }
-
-    ProcessRecord record;
+    ProcessRecord& record = processes_[pid];
     record.pid = pid;
-    processes_[pid] = record;
-    return &processes_[pid];
+    return &record;
 }
 
 FileRecord* EntityModel::MutableFile(const std::string& path) {
-    if (files_.contains(path)) {
-        return &files_[path];
-    }
-
-    FileRecord record;
+    FileRecord& record = files_[path];
     record.path = path;
-    files_[path] = record;
-    return &files_[path];
+    return &record;
 }
 
 void EntityModel::NoteFileWrite(const Event& event, const std::string& path,
