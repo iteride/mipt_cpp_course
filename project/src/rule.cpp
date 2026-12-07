@@ -66,6 +66,11 @@ bool SequenceRule::Check(const Event& event) {
         auto it = std::ranges::find_if(pending_, [&event, this](const Pending& detect) {
             return Linked(detect, event);
         });
+        if (it != pending_.end()) {
+            CountHit();
+            pending_.erase(it);
+            return true;
+        }
     }
     if ((*first_)(event)) {
         pending_.push_back({event.ts().ms, event.pid()});

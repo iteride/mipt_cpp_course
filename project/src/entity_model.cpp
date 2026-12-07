@@ -273,6 +273,9 @@ std::vector<std::string> EntityModel::GetProcessTree(
 std::vector<std::string> EntityModel::GetFilesCreatedBy(
     const std::string& pid, bool brought_only) const {
     std::vector<std::string> paths;
+    if (pid.empty()) {
+        return paths;
+    }
     for (const auto& [path, file] : files_) {
         if (file.creator_pid != pid) {
             continue;
