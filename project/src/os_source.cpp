@@ -1,16 +1,15 @@
 #include "os_source.h"
 
-#include <os.h>
-
 #include <print>
 #include <stdexcept>
+#include <utility>
 
 #include "event.h"
 #include "os_handle.h"
 
 namespace nano_edr {
 
-OsSource::OsSource(const std::string& config_path) : handle_(config_path) {}  // создаёт OsHandle
+OsSource::OsSource(OsHandle handle) : handle_(std::move(handle)) {}
 
 namespace {
 Event ToEvent(const os_event* ev) {
@@ -49,15 +48,27 @@ void OsSource::Trampoline(const os_event* ev, void* ctx) noexcept {
 }
 
 void OsSource::Run(IEventHandler* handler) {
-    handle_.Subscribe(&OsSource::Trampoline, handler);
-    handle_.Start();
-    os_status st;
-    while ((st = handle_.Wait(1000)) == OS_TIMEOUT) {
-        handler->OnTick();
+    auto sub_res = handle_.Subscribe(&OsSource::Trampoline, handler);
+    if (!sub_res) {
+        throw std::runtime_error(sub_res.error().Message());
     }
-    if (st != OS_OK) {
-        throw std::runtime_error(
-            std::string("os_wait: ") + os_status_str(st));
+
+    auto start_res = handle_.Start();
+    if (!start_res) {
+        throw std::runtime_error(start_res.error().Message());
+    }
+
+    while (true) {
+        auto wait_res = handle_.Wait(1000);
+        if (!wait_res) {
+            throw std::runtime_error(wait_res.error().Message());
+        }
+
+        if (wait_res.value() == WaitOutcome::kTimeout) {
+            handler->OnTick();
+        } else if (wait_res.value() == WaitOutcome::kFinished) {
+            break;
+        }
     }
 }
 

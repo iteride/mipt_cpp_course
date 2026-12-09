@@ -1,4 +1,3 @@
-
 #include <cstdio>
 #include <exception>
 #include <print>
@@ -9,6 +8,7 @@
 #include "edr_handle.h"
 #include "field_traits.h"
 #include "file_source.h"
+#include "os_handle.h"
 #include "os_source.h"
 
 using namespace nano_edr;
@@ -99,11 +99,18 @@ int main(int argc, char** argv) {
         }
         targets.Add(EdrSink(&edr));
         agent.Subscribe(std::move(targets));
+
         if (!option.file) {
-            source = std::make_unique<OsSource>(option.path);
+            auto handle_res = OsHandle::Open(option.path);
+            if (!handle_res) {
+                std::print(stderr, "{}\n", handle_res.error().Message());
+                return 1;
+            }
+            source = std::make_unique<OsSource>(std::move(handle_res.value()));
         } else {
             source = std::make_unique<FileSource>(option.path);
         }
+
         agent.EnableResponse(source->os(), option.dry_run,
                              edr.Config("quarantine_dir", "C:\\quarantine"));
         source->Run(&agent);
